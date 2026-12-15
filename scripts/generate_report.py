@@ -7,10 +7,16 @@ import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 
-def render_report(data: dict, task: str, output_files: list[str]) -> str:
-    """Render a generation report matching LUMI.md §19.1 without fabricated metrics."""
+def render_report(
+    data: dict[str, Any],
+    task: str,
+    output_files: list[str],
+    audit_data: dict[str, Any] | None = None,
+) -> str:
+    """Render a structured generation report without fabricated metrics."""
     src = data.get("source", {})
     summary = data.get("status_summary", {})
     segments = data.get("segments", [])
@@ -56,7 +62,18 @@ def render_report(data: dict, task: str, output_files: list[str]) -> str:
         "- Extracted segments preserve original source provenance (`PRIMARY_SOURCE`).",
         "",
         "## 10. Coverage Audit",
-        "- See extraction status summary above; unreadable segments are excluded from coverage claims.",
+    ])
+    if audit_data:
+        for cov, cnt in sorted(audit_data.get("measured_counts", {}).items()):
+            lines.append(f"- `{cov}`: {cnt}")
+        if audit_data.get("cross_language_warning"):
+            lines.append("- Cross-language mismatch detected; low lexical overlap units marked `NEEDS_REVIEW`.")
+        for seg in audit_data.get("segments", []):
+            lines.append(f"- `{seg.get('id')}` ({seg.get('title')}): `{seg.get('coverage')}`")
+    else:
+        lines.append("- See extraction status summary above; unreadable segments are excluded from coverage claims.")
+
+    lines.extend([
         "",
         "## 11. Validation Results",
         "- Report generated from verified extraction JSON.",
@@ -91,15 +108,17 @@ def render_report(data: dict, task: str, output_files: list[str]) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate LUMI.md §19.1 generation-report.md.")
+    parser = argparse.ArgumentParser(description="Generate structured generation-report.md.")
     parser.add_argument("input_json", help="Path to JSON produced by extract_source.py.")
+    parser.add_argument("--audit", help="Optional JSON output from audit_coverage.py.")
     parser.add_argument("--output", default="generation-report.md", help="Output markdown report path.")
     parser.add_argument("--task", default="Source analysis and extraction audit", help="Task description.")
     args = parser.parse_args()
 
     data = json.loads(Path(args.input_json).read_text(encoding="utf-8"))
+    audit_data = json.loads(Path(args.audit).read_text(encoding="utf-8")) if args.audit else None
     out_path = Path(args.output)
-    out_path.write_text(render_report(data, args.task, [str(out_path)]), encoding="utf-8")
+    out_path.write_text(render_report(data, args.task, [str(out_path)], audit_data=audit_data), encoding="utf-8")
     print(f"OK: wrote {out_path}")
     return 0
 

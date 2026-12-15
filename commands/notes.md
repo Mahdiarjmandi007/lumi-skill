@@ -1,6 +1,6 @@
 # `/lumi-notes` — Organize & Combine Study Notes
 
-Combine textbooks, lecture slides, and personal notes with explicit provenance (`LUMI.md` §15).
+Combine textbooks, lecture slides, and personal notes with explicit provenance.
 
 ## Execution Steps
 

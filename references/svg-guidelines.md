@@ -1,7 +1,5 @@
 # SVG & Visual Diagram Guidelines
 
-Reference for `LUMI.md` §12 and §23.4.
-
 ## Visual Accuracy (Non-Negotiable)
 - Never fabricate diagrams, relationships, or chart data points.
 - If source data is insufficient for a chart or diagram, state what is missing instead of inventing values.

@@ -1,6 +1,6 @@
 # `/lumi-learn` — Interactive Learning Session
 
-Start a progressive, adaptive tutoring session on any topic or source (`LUMI.md` §5.1).
+Start a progressive, adaptive tutoring session on any topic or source.
 
 ## Usage
 

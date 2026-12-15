@@ -10,7 +10,22 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-WORD_RE = re.compile(r"\w{3,}", re.UNICODE)
+WORD_RE = re.compile(r"[\w\u200c]{3,}", re.UNICODE)
+LATIN_RE = re.compile(r"[A-Za-z]")
+ARABIC_RE = re.compile(r"[\u0600-\u06FF]")
+
+
+def _dominant_script(text: str) -> str | None:
+    latin = len(LATIN_RE.findall(text))
+    arabic = len(ARABIC_RE.findall(text))
+    total = latin + arabic
+    if total < 10:
+        return None
+    if latin / total >= 0.7:
+        return "latin"
+    if arabic / total >= 0.7:
+        return "arabic"
+    return None
 
 
 def _tokens(text: str) -> set[str]:
@@ -21,6 +36,10 @@ def audit_coverage(extract_data: dict[str, Any], generated_text: str) -> dict[st
     """Evaluate coverage of each source segment in generated_text without inventing scores."""
     gen_tokens = _tokens(generated_text)
     gen_lower = generated_text.lower()
+    src_text_all = " ".join(str(s.get("text", "")) for s in extract_data.get("segments", []))
+    src_script = _dominant_script(src_text_all)
+    gen_script = _dominant_script(generated_text)
+    cross_lang = bool(src_script and gen_script and src_script != gen_script)
     results: list[dict[str, Any]] = []
 
     for seg in extract_data.get("segments", []):
@@ -45,7 +64,7 @@ def audit_coverage(extract_data: dict[str, Any], generated_text: str) -> dict[st
         elif overlap >= 0.15 or title_hit:
             cov = "PARTIALLY_COVERED"
         else:
-            cov = "OMITTED"
+            cov = "NEEDS_REVIEW" if cross_lang else "OMITTED"
 
         results.append({
             "id": seg_id,
@@ -55,11 +74,14 @@ def audit_coverage(extract_data: dict[str, Any], generated_text: str) -> dict[st
         })
 
     counts = dict(Counter(r["coverage"] for r in results))
-    return {
+    payload: dict[str, Any] = {
         "source": extract_data.get("source", {}),
         "measured_counts": counts,
         "segments": results,
     }
+    if cross_lang:
+        payload["cross_language_warning"] = True
+    return payload
 
 
 def main() -> int:

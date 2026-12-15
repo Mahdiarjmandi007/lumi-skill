@@ -1,6 +1,6 @@
 # `/lumi-progress` — Progress & Knowledge Map
 
-Review persistent learning progress, mastery estimates, and misconceptions (`LUMI.md` §14).
+Review persistent learning progress, mastery estimates, and misconceptions.
 
 ## Execution Steps
 

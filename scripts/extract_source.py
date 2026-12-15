@@ -7,7 +7,6 @@ import argparse
 import importlib.util
 import json
 import re
-import shutil
 import sys
 from collections import Counter
 from html.parser import HTMLParser
@@ -51,7 +50,6 @@ def probe_capabilities() -> dict[str, bool]:
         "pypdf": importlib.util.find_spec("pypdf") is not None,
         "python_docx": importlib.util.find_spec("docx") is not None,
         "python_pptx": importlib.util.find_spec("pptx") is not None,
-        "tesseract": shutil.which("tesseract") is not None,
     }
 
 
@@ -70,15 +68,26 @@ def _read_text_with_status(path: Path) -> tuple[str | None, str, list[str]]:
 
 
 def _extract_markdown(text: str, status: str) -> list[dict[str, Any]]:
-    """Split markdown into heading-anchored segments with line boundaries."""
+    """Split markdown into heading-anchored segments, ignoring '#' inside code fences."""
     lines = text.splitlines()
     segments: list[dict[str, Any]] = []
     cur_title = "Document Intro"
     cur_start = 1
     cur_lines: list[str] = []
+    fence_char: str | None = None
+    fence_len = 0
 
     for idx, line in enumerate(lines, start=1):
-        match = HEADING_RE.match(line)
+        stripped = line.lstrip()
+        if stripped.startswith(("```", "~~~")):
+            ch = stripped[0]
+            run = len(stripped) - len(stripped.lstrip(ch))
+            if fence_char is None:
+                fence_char, fence_len = ch, run
+            elif ch == fence_char and run >= fence_len and stripped[run:].strip() == "":
+                fence_char, fence_len = None, 0
+
+        match = HEADING_RE.match(line) if fence_char is None else None
         if match and (cur_lines or idx > 1):
             segments.append({
                 "id": f"seg-{len(segments) + 1}",
@@ -151,6 +160,26 @@ def _extract_pdf(path: Path, caps: dict[str, bool]) -> tuple[list[dict[str, Any]
             })
         return segments, limitations
 
+    if caps["pdfplumber"]:
+        import pdfplumber  # type: ignore
+
+        segments = []
+        limitations = []
+        with pdfplumber.open(str(path)) as pdf:
+            for i, page in enumerate(pdf.pages, start=1):
+                txt = (page.extract_text() or "").strip()
+                status = "EXTRACTED" if txt else "VISUAL_ONLY"
+                if not txt:
+                    limitations.append(f"Page {i}: no extractable text (marked VISUAL_ONLY).")
+                segments.append({
+                    "id": f"page-{i}",
+                    "title": f"Page {i}",
+                    "page": i,
+                    "status": status,
+                    "text": txt,
+                })
+        return segments, limitations
+
     return (
         [{
             "id": "doc-1",
@@ -158,8 +187,49 @@ def _extract_pdf(path: Path, caps: dict[str, bool]) -> tuple[list[dict[str, Any]
             "status": "UNREADABLE",
             "text": "",
         }],
-        ["PDF extraction unavailable: neither pymupdf nor pypdf is installed."],
+        ["PDF extraction unavailable: none of pymupdf, pypdf, or pdfplumber is installed."],
     )
+
+
+def _extract_docx(path: Path, caps: dict[str, bool]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Extract DOCX paragraphs when python-docx is available; otherwise report UNREADABLE."""
+    if not caps["python_docx"]:
+        return (
+            [{"id": "doc-1", "title": path.name, "status": "UNREADABLE", "text": ""}],
+            ["DOCX extraction unavailable: 'python-docx' is not installed."],
+        )
+    import docx  # type: ignore
+
+    doc = docx.Document(str(path))
+    paras = [p.text.strip() for p in doc.paragraphs if p.text.strip()]
+    if not paras:
+        return (
+            [{"id": "doc-1", "title": path.name, "status": "VISUAL_ONLY", "text": ""}],
+            [f"{path.name}: no extractable paragraph text (marked VISUAL_ONLY)."],
+        )
+    return [{"id": "seg-1", "title": path.name, "status": "EXTRACTED", "text": "\n\n".join(paras)}], []
+
+
+def _extract_pptx(path: Path, caps: dict[str, bool]) -> tuple[list[dict[str, Any]], list[str]]:
+    """Extract PPTX slides when python-pptx is available; otherwise report UNREADABLE."""
+    if not caps["python_pptx"]:
+        return (
+            [{"id": "doc-1", "title": path.name, "status": "UNREADABLE", "text": ""}],
+            ["PPTX extraction unavailable: 'python-pptx' is not installed."],
+        )
+    from pptx import Presentation  # type: ignore
+
+    prs = Presentation(str(path))
+    segments: list[dict[str, Any]] = []
+    limitations: list[str] = []
+    for i, slide in enumerate(prs.slides, start=1):
+        chunks = [shape.text.strip() for shape in slide.shapes if getattr(shape, "has_text_frame", False) and shape.text.strip()]
+        txt = "\n".join(chunks)
+        status = "EXTRACTED" if txt else "VISUAL_ONLY"
+        if not txt:
+            limitations.append(f"Slide {i}: no extractable text (marked VISUAL_ONLY).")
+        segments.append({"id": f"slide-{i}", "title": f"Slide {i}", "slide": i, "status": status, "text": txt})
+    return segments, limitations
 
 
 def extract_source(path: Path) -> dict[str, Any]:
@@ -210,6 +280,12 @@ def extract_source(path: Path) -> dict[str, Any]:
             segments = [{"id": "seg-1", "title": path.name, "status": status, "text": cleaned}]
     elif ext == ".pdf":
         segments, lims = _extract_pdf(path, caps)
+        limitations.extend(lims)
+    elif ext == ".docx":
+        segments, lims = _extract_docx(path, caps)
+        limitations.extend(lims)
+    elif ext == ".pptx":
+        segments, lims = _extract_pptx(path, caps)
         limitations.extend(lims)
     else:
         segments = [{"id": "seg-1", "title": path.name, "status": "UNREADABLE", "text": ""}]

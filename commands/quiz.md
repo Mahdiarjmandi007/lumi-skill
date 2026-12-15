@@ -1,6 +1,6 @@
 # `/lumi-quiz` — Quizzes & Assessments
 
-Generate diagnostic quizzes and assessments (`LUMI.md` §10).
+Generate diagnostic quizzes and assessments.
 
 ## Execution Steps
 

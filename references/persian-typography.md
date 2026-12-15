@@ -1,7 +1,5 @@
 # Persian Typography & RTL Document Guidelines
 
-Reference for `LUMI.md` §8.3, §18.3, and §18.4.
-
 ## Core Typography Rules
 
 1. **Right-to-Left (RTL) Base**: Set `dir="rtl"` and `lang="fa"` on Persian documents and containers.

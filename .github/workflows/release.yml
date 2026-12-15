@@ -21,9 +21,7 @@ jobs:
         run: |
           zip -r lumi-skill.zip . \
             -x ".git/*" ".git" \
-            -x ".specify/*" ".specify" \
             -x ".agents/*" ".agents" \
-            -x "specs/*" "specs" \
             -x "tests/*" "tests"
           mv lumi-skill.zip lumi-skill.skill
 

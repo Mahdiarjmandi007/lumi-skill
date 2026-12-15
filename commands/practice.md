@@ -1,6 +1,6 @@
 # `/lumi-practice` — Interactive Problem Solving
 
-Guide learners through exercises with progressive assistance (`LUMI.md` §11).
+Guide learners through exercises with progressive assistance.
 
 ## Assistance Levels
 

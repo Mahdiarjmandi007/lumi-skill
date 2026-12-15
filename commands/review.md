@@ -1,6 +1,6 @@
 # `/lumi-review` — Spaced Repetition Review
 
-Conduct a spaced-repetition review of previously learned topics (`LUMI.md` §14.2).
+Conduct a spaced-repetition review of previously learned topics.
 
 ## Execution Steps
 

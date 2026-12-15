@@ -1,6 +1,6 @@
 # `/lumi-plan` — Personalized Study Plan
 
-Create a realistic, adjustable study schedule (`LUMI.md` §13.1).
+Create a realistic, adjustable study schedule.
 
 ## Execution Steps
 

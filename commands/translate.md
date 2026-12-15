@@ -1,6 +1,6 @@
 # `/lumi-translate` — Educational Translation
 
-Translate educational content while preserving technical accuracy, notation, and structure (`LUMI.md` §8).
+Translate educational content while preserving technical accuracy, notation, and structure.
 
 ## Usage
 

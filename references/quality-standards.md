@@ -1,7 +1,5 @@
 # Quality Standards & Coverage Audit
 
-Reference for `LUMI.md` §17 and §24.
-
 ## Coverage Categories
 
 | Status | Meaning |

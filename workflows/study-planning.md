@@ -1,7 +1,5 @@
 # Workflow: Study Planning & Exam Preparation
 
-Workflow for `LUMI.md` §13.
-
 1. **Gather Constraints**: Learning objectives, syllabus/sources, available study time, exam date (if any), and current state from `scripts/learning_state.py status`.
 2. **Analyze Coverage**: Identify examinable topics, prerequisites, and weak areas.
 3. **Build Realistic Schedule**: Generate daily, weekly, or chapter-based blocks balancing new learning, active practice, and spaced review.

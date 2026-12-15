@@ -1,8 +1,8 @@
 # `/lumi-help` — Command Discovery
 
-All 18 core commands (`LUMI.md` §21.1) are implemented in `v0.5.0`.
+All 18 core commands are implemented in `v1.1.0`.
 
-## Available Commands (v0.5.0)
+## Available Commands (v1.1.0)
 
 | Command | Description | Example |
 |---|---|---|

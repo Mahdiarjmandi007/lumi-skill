@@ -1,7 +1,5 @@
 # Workflow: Adaptive Learning & Recovery
 
-Workflow for `LUMI.md` §5.2 and §14.3.
-
 ## Evidence-Based Mastery
 - Estimate mastery from recorded answers, delayed recall, explanation quality, and unfamiliar problem solving—never self-reported confidence.
 - Present all mastery scores explicitly as **estimates**.

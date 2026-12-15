@@ -8,6 +8,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
+SVG_NS = "http://www.w3.org/2000/svg"
+
+
 def validate_svg_text(svg_text: str) -> list[str]:
     """Return a list of validation errors for an SVG string (empty list = valid)."""
     errors: list[str] = []
@@ -16,9 +19,12 @@ def validate_svg_text(svg_text: str) -> list[str]:
     except ET.ParseError as exc:
         return [f"Malformed XML: {exc}"]
 
-    tag = root.tag.split("}")[-1]
-    if tag != "svg":
-        errors.append(f"Root element must be <svg>, found <{tag}>.")
+    if root.tag != f"{{{SVG_NS}}}svg":
+        local = root.tag.split("}")[-1]
+        if local == "svg":
+            errors.append(f"Root <svg> must declare xmlns='{SVG_NS}'.")
+        else:
+            errors.append(f"Root element must be <svg>, found <{local}>.")
 
     has_viewbox = bool(root.attrib.get("viewBox"))
     has_wh = bool(root.attrib.get("width") and root.attrib.get("height"))

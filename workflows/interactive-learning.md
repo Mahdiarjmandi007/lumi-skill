@@ -1,7 +1,5 @@
 # Workflow: Interactive Learning
 
-Workflow for `LUMI.md` §5 and §20.
-
 ## 1. Setup & Mode Selection
 1. Identify the topic and any provided sources (analyze via [source-analysis.md](./source-analysis.md) if files are given).
 2. Establish the learning mode:

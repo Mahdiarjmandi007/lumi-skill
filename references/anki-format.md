@@ -1,7 +1,5 @@
 # Anki & Flashcard Format Reference
 
-Reference for `LUMI.md` §9 and §23.3.
-
 ## Card Quality Rules
 - Test **one primary concept** per card.
 - Write unambiguous questions and concise answers preserving essential qualifications.

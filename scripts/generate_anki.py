@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
 import importlib.util
 import json
 import re
@@ -14,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 WS_RE = re.compile(r"\s+")
+CODE_SPAN_RE = re.compile(r"`([^`]+)`")
 
 
 def probe_anki_capabilities() -> dict[str, bool]:
@@ -47,8 +49,18 @@ def deduplicate_cards(cards: list[dict[str, Any]]) -> tuple[list[dict[str, Any]]
     return unique, removed
 
 
-def _format_field(text: str, rtl: bool) -> str:
-    return f'<div dir="rtl" lang="fa">{text}</div>' if rtl else text
+def _format_field(text: str, rtl: bool, lang: str = "fa") -> str:
+    """Escape HTML, isolate inline backtick spans as LTR, and wrap RTL fields."""
+    tokens: list[str] = []
+
+    def _stash(match: re.Match[str]) -> str:
+        tokens.append(f'<code dir="ltr">{html.escape(match.group(1))}</code>')
+        return f"\x00CODE{len(tokens) - 1}\x00"
+
+    escaped = html.escape(CODE_SPAN_RE.sub(_stash, text))
+    for idx, tok in enumerate(tokens):
+        escaped = escaped.replace(f"\x00CODE{idx}\x00", tok)
+    return f'<div dir="rtl" lang="{html.escape(lang)}">{escaped}</div>' if rtl else escaped
 
 
 def export_cards(
@@ -78,8 +90,9 @@ def export_cards(
                 writer.writerow(["front", "back", "tags", "source"])
             for card in cards:
                 rtl = bool(card.get("rtl", False))
-                front = _format_field(str(card.get("front", "")), rtl)
-                back = _format_field(str(card.get("back", "")), rtl)
+                card_lang = str(card.get("lang") or deck.get("lang") or "fa")
+                front = _format_field(str(card.get("front", "")), rtl, lang=card_lang)
+                back = _format_field(str(card.get("back", "")), rtl, lang=card_lang)
                 tags = " ".join(str(t) for t in card.get("tags", []))
                 if target_fmt == "csv":
                     writer.writerow([front, back, tags, str(card.get("source", ""))])
@@ -108,11 +121,12 @@ def export_cards(
         anki_deck = genanki.Deck(deck_id, deck_name)
         for card in cards:
             rtl = bool(card.get("rtl", False))
+            card_lang = str(card.get("lang") or deck.get("lang") or "fa")
             note = genanki.Note(
                 model=model,
                 fields=[
-                    _format_field(str(card.get("front", "")), rtl),
-                    _format_field(str(card.get("back", "")), rtl),
+                    _format_field(str(card.get("front", "")), rtl, lang=card_lang),
+                    _format_field(str(card.get("back", "")), rtl, lang=card_lang),
                 ],
                 tags=[str(t).replace(" ", "_") for t in card.get("tags", [])],
             )
