@@ -1,6 +1,6 @@
 # `/lumi-map` — Concept Maps & Diagrams
 
-Transform source-grounded concepts and relationships into SVG diagrams (`LUMI.md` §12).
+Transform source-grounded concepts and relationships into SVG diagrams.
 
 ## Execution Steps
 

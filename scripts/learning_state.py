@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,9 @@ def record_review(
         else:
             factor = entry["ease"] * (0.85 if rating == 2 else (1.15 if rating == 4 else 1.0))
             entry["interval_days"] = max(1, round(entry["interval_days"] * factor))
-        if rating == 4:
+        if rating == 2:
+            entry["ease"] = max(1.3, round(entry["ease"] - 0.1, 2))
+        elif rating == 4:
             entry["ease"] = round(entry["ease"] + 0.1, 2)
 
     entry["estimated_mastery"] = round(entry["successes"] / entry["attempts"], 2)
@@ -128,14 +131,18 @@ def main() -> int:
     args = parser.parse_args()
     state_path = Path(args.file)
 
-    if args.cmd == "init":
-        print(json.dumps(init_state(state_path, args.subject, args.objective), indent=2))
-    elif args.cmd == "record-review":
-        print(json.dumps(record_review(state_path, args.topic, args.rating, misconception=args.misconception), indent=2))
-    elif args.cmd == "status":
-        print(json.dumps(load_state(state_path), indent=2))
-    elif args.cmd == "due":
-        print(json.dumps({"due": due_topics(state_path)}, indent=2))
+    try:
+        if args.cmd == "init":
+            print(json.dumps(init_state(state_path, args.subject, args.objective), indent=2))
+        elif args.cmd == "record-review":
+            print(json.dumps(record_review(state_path, args.topic, args.rating, misconception=args.misconception), indent=2))
+        elif args.cmd == "status":
+            print(json.dumps(load_state(state_path), indent=2))
+        elif args.cmd == "due":
+            print(json.dumps({"due": due_topics(state_path)}, indent=2))
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

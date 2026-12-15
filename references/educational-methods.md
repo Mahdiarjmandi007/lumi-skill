@@ -1,6 +1,6 @@
 # Educational & Teaching Methodologies
 
-Reference for `LUMI.md` §6. Select or combine methods based on subject, objective, and learner performance.
+Select or combine methods based on subject, objective, and learner performance.
 
 | Method | Core Mechanism | When to Use |
 |---|---|---|

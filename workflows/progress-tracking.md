@@ -1,7 +1,5 @@
 # Workflow: Progress Tracking & Spaced Repetition
 
-Workflow for `LUMI.md` §5.4 and §14.
-
 1. **Load/Initialize State**:
    ```bash
    python3 scripts/learning_state.py status --file .lumi-state.json

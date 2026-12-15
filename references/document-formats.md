@@ -1,7 +1,5 @@
 # Document Formats & Extraction Status
 
-Reference for `LUMI.md` §4 and §23.1.
-
 ## Page / Segment Extraction Statuses
 
 Every page or meaningful segment must carry one status:
@@ -24,4 +22,4 @@ Before claiming format support, probe what is actually available in the runtime 
 | `.pdf` | No (reported as unsupported if libs absent) | `pymupdf` (`fitz`), `pdfplumber`, `pypdf` |
 | `.docx` | No (reported as unsupported if libs absent) | `python-docx` |
 | `.pptx` | No (reported as unsupported if libs absent) | `python-pptx` |
-| Scanned PDFs / Images | No | `tesseract` / OCR / visual inspection |
+| Scanned PDFs / Images | No (marked `VISUAL_ONLY` by `extract_source.py`) | External/manual OCR or visual inspection (not auto-invoked by script) |

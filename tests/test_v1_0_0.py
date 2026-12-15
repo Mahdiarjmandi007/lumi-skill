@@ -4,14 +4,16 @@ from __future__ import annotations
 
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
 from pathlib import Path
 
-import yaml
-
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import validate_skill  # noqa: E402
 
 
 class TestV100DistributionAndRelease(unittest.TestCase):
@@ -19,10 +21,8 @@ class TestV100DistributionAndRelease(unittest.TestCase):
 
     def test_skill_md_version_is_1_0_0(self) -> None:
         text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-        end = text.find("\n---\n", 4)
-        self.assertNotEqual(end, -1)
-        meta = yaml.safe_load(text[4:end])
-        self.assertEqual(meta["metadata"]["version"], "1.0.0")
+        meta = validate_skill.parse_frontmatter(text)
+        self.assertEqual(meta["metadata"]["version"], "1.1.0")
 
     def test_all_readmes_document_npx_skills_and_v1_0_0(self) -> None:
         for readme_name in ("README.md", "README.fa.md", "README.ar.md"):
@@ -33,23 +33,20 @@ class TestV100DistributionAndRelease(unittest.TestCase):
                 f"{readme_name} must document npx skills add itsnyxdev/lumi-skill",
             )
             self.assertIn(
-                "v1.0.0",
+                "v1.1.0",
                 content,
-                f"{readme_name} must reference v1.0.0",
+                f"{readme_name} must reference v1.1.0",
             )
 
     def test_release_workflow_configuration(self) -> None:
         workflow_path = ROOT / ".github" / "workflows" / "release.yml"
         self.assertTrue(workflow_path.is_file(), "Missing .github/workflows/release.yml")
         raw = workflow_path.read_text(encoding="utf-8")
-        data = yaml.safe_load(raw)
-        # PyYAML parses unquoted `on:` as boolean True
-        triggers = data.get("on") or data.get(True)
-        self.assertIsInstance(triggers, dict)
-        self.assertEqual(triggers["release"]["types"], ["published"])
+        self.assertIn("release:", raw)
+        self.assertIn("types: [published]", raw)
         self.assertIn("lumi-skill.zip", raw)
         self.assertIn("lumi-skill.skill", raw)
-        for excluded in (".specify", ".agents", "specs", "tests"):
+        for excluded in (".agents", "tests"):
             self.assertIn(excluded, raw)
 
     @unittest.skipUnless(shutil.which("zip"), "zip CLI not installed")
@@ -67,12 +64,8 @@ class TestV100DistributionAndRelease(unittest.TestCase):
                     "-x",
                     ".git/*",
                     ".git",
-                    ".specify/*",
-                    ".specify",
                     ".agents/*",
                     ".agents",
-                    "specs/*",
-                    "specs",
                     "tests/*",
                     "tests",
                 ],
@@ -86,10 +79,10 @@ class TestV100DistributionAndRelease(unittest.TestCase):
             self.assertIn("SKILL.md", names)
             self.assertIn("commands/help.md", names)
             self.assertIn("LICENSE", names)
-            forbidden_prefixes = (".git/", ".specify/", ".agents/", "specs/", "tests/")
+            forbidden_prefixes = (".git/", ".agents/", "tests/")
             for name in names:
                 self.assertFalse(
-                    name.startswith(forbidden_prefixes) or name.rstrip("/") in {".git", ".specify", ".agents", "specs", "tests"},
+                    name.startswith(forbidden_prefixes) or name.rstrip("/") in {".git", ".agents", "tests"},
                     f"Excluded path leaked into archive: {name}",
                 )
 

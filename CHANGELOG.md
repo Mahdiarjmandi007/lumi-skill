@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+- **Pure-stdlib Skill Validation**: `scripts/validate_skill.py` now parses `SKILL.md` frontmatter without requiring `PyYAML` and validates relative links across `README.md`, `README.fa.md`, `README.ar.md`, and `CONTRIBUTING.md`.
+- **Expanded Source Extraction**: `scripts/extract_source.py` now supports `.docx` (`python-docx`), `.pptx` (`python-pptx`), and `pdfplumber` fallback for `.pdf`.
+- **Richer Document Export**: `scripts/export_document.py` now converts bold, italic, links, ordered lists, blockquotes, and GFM tables to HTML, and sets `<w:bidi/>` on RTL `.docx` paragraphs.
+- **Coverage-Linked Reports**: `scripts/generate_report.py` accepts `--audit` to embed measured `audit_coverage.py` results directly into Section 10 of `generation-report.md`.
+- **GitHub Actions CI**: Added `.github/workflows/ci.yml` to run `validate_skill.py` and the full `unittest` suite on `main` pushes and pull requests.
+- **Regression Test Suite**: Added `tests/test_improvements.py` (47 total tests across `tests/`).
+
+### Changed
+- **Self-Contained Repository**: Removed `LUMI.md` references across `SKILL.md`, `README*.md`, `commands/`, `workflows/`, `references/`, and `CHANGELOG.md`.
+- **RTL & Multi-Language Support**: `scripts/generate_anki.py` now escapes HTML safely, isolates inline code spans as LTR, and supports per-card/deck `lang` attributes (e.g., `ar`, `fa`).
+- **Cross-Language & Persian Audit**: `scripts/audit_coverage.py` preserves Persian ZWNJ (`U+200C`) in word tokenization and flags cross-script translations with `cross_language_warning` (`NEEDS_REVIEW` instead of false `OMITTED`).
+
+### Fixed
+- `scripts/extract_source.py`: Prevented `#` comments inside fenced code blocks from splitting Markdown segments.
+- `scripts/validate_svg.py`: Enforced required `xmlns="http://www.w3.org/2000/svg"` on `<svg>` root elements.
+- `scripts/learning_state.py`: Added gentle ease adjustment for `Hard` (`rating=2`) reviews and clean error exit (`1`) when state files are missing.
+
+### Removed
+- Removed GitHub Spec Kit (`.specify/`, `specs/`, `.agents/skills/speckit-*`) and related workflow/packaging exclusions from `.github/workflows/release.yml` and `tests/test_v1_0_0.py`.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added
@@ -44,14 +67,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Script: `scripts/audit_coverage.py` for deterministic segment-level coverage auditing (`FULLY_COVERED`, `PARTIALLY_COVERED`, `OMITTED`, `UNREADABLE`).
 - Updated `workflows/quality-audit.md` and `commands/audit.md` to integrate `audit_coverage.py`.
-- Updated `README.md` with full capability & platform compatibility matrix (`LUMI.md` §29).
+- Updated `README.md` with full capability & platform compatibility matrix.
 - Spec Kit artifacts: `specs/006-quality-integration/{spec,plan,tasks}.md`.
 - End-to-end test suite: `tests/test_v0_6_0.py` (5 new tests; 34 total).
 
 ## [0.5.0] - 2026-12-10
 
 ### Added
-- Phase 5 commands: `/lumi-plan`, `/lumi-exam`, `/lumi-progress`, `/lumi-review` (all 18 `LUMI.md` §21.1 commands now implemented).
+- Phase 5 commands: `/lumi-plan`, `/lumi-exam`, `/lumi-progress`, `/lumi-review` (all 18 core commands now implemented).
 - Workflows: `workflows/adaptive-learning.md`, `workflows/study-planning.md`, `workflows/progress-tracking.md`.
 - Script: `scripts/learning_state.py` (JSON session persistence, evidence-based mastery estimates, misconception tracking, and spaced-repetition scheduling).
 - Spec Kit artifacts: `specs/005-adaptive-learning/{spec,plan,tasks}.md`.
@@ -72,7 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Phase 3 commands: `/lumi-learn` and `/lumi-explain`.
 - Workflow: `workflows/interactive-learning.md` (Source-Based, Model-Based, Hybrid modes, diagnostic, one-lesson-at-a-time loop, misconception detection, learner controls).
-- Reference: `references/educational-methods.md` (all 10 teaching methodologies from `LUMI.md` §6).
+- Reference: `references/educational-methods.md` (all 10 teaching methodologies).
 - Spec Kit artifacts: `specs/003-interactive-learning/{spec,plan,tasks}.md`.
 - Test suite: `tests/test_v0_3_0.py` (4 new tests; 18 total).
 

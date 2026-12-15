@@ -20,7 +20,7 @@ class TestV020SkillAndCommands(unittest.TestCase):
     def test_skill_validates_with_phase2_commands(self) -> None:
         self.assertEqual(validate_skill.validate_repo(ROOT), [])
 
-    def test_help_lists_v0_2_0_commands_only(self) -> None:
+    def test_help_lists_v0_2_0_commands(self) -> None:
         help_text = (ROOT / "commands" / "help.md").read_text(encoding="utf-8")
         for cmd in ("/lumi-create", "/lumi-summary", "/lumi-translate", "/lumi-notes"):
             self.assertIn(cmd, help_text)

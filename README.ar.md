@@ -8,7 +8,7 @@
 
 <p><a href="README.md">English</a> · <a href="README.fa.md">فارسی</a> · <strong>العربية</strong></p>
 
-![Version](https://img.shields.io/badge/version-v1.0.0-00A8FF?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.1.0-00A8FF?style=for-the-badge)
 ![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-0EA5E9?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-00A8FF?style=for-the-badge&logo=python&logoColor=white)
 ![Commands](https://img.shields.io/badge/Commands-18_%2Flumi--*-0EA5E9?style=for-the-badge)
@@ -34,7 +34,7 @@
 
 تتعجّل معظم مساعدات الذكاء الاصطناعي في إعطائك الإجابة الجاهزة. **أمّا لومي، فصُمّم ليعينك على الفهم الحقيقي.**
 
-تُحدَّد مواصفات لومي الكاملة في [LUMI.md](./LUMI.md) ويُحزَم بوصفه مهارةً مستقلةً ([Agent Skill](https://agentskills.io/)) في [SKILL.md](./SKILL.md)، ويرتكز على ثلاثة مبادئ أساسية:
+يُحزَم لومي بوصفه مهارةً مستقلةً ([Agent Skill](https://agentskills.io/)) في [SKILL.md](./SKILL.md)، ويرتكز على ثلاثة مبادئ أساسية:
 
 - **التعلّم قبل التلقين**: يرافقك بأسئلة سقراطية وتلميحات متدرّجة وتكرار متباعد بدل حرق الإجابات عليك.
 - **الاستناد إلى المصدر**: يربط كل معلومة بموادك الدراسية الفعلية (`SOURCE_SUPPORTED` أو `DERIVED` أو `SUPPLEMENTARY` أو `UNVERIFIED` أو `UNCERTAIN`)، فلا يختلق إحالاتٍ ولا يلفّق أرقام صفحات.
@@ -69,7 +69,7 @@
 <a id="commands"></a>
 ## الأوامر
 
-جميع الأوامر **الـ 18** المعرّفة في [LUMI.md](./LUMI.md) §21.1 منفّذةٌ وموجّهةٌ عبر [SKILL.md](./SKILL.md):
+جميع الأوامر **الـ 18** منفّذةٌ وموجّهةٌ عبر [SKILL.md](./SKILL.md):
 
 ### التعلّم والتدريس
 
@@ -106,8 +106,7 @@
 
 ### 1. المتطلبات الأساسية
 
-- **Python 3.10+** (تعتمد جميع السكربتات الأساسية على مكتبة بايثون القياسية)
-- **PyYAML** (يستخدمه `scripts/validate_skill.py` للتحقق من بيانات المهارة)
+- **Python 3.10+** (تعتمد جميع السكربتات الأساسية وسكربتات التحقق على مكتبة بايثون القياسية)
 
 ### 2. التثبيت بوصفه Agent Skill
 
@@ -156,7 +155,7 @@ python3 -m unittest discover -s tests -v
 | السكربت | الوظيفة | مثال |
 |---|---|---|
 | `scripts/validate_skill.py` | التحقق من ترويسة `SKILL.md` وبنية جذر Agent Skills | `python3 scripts/validate_skill.py` |
-| `scripts/extract_source.py` | استخراج `.md` و`.txt` و`.html` و`.pdf` و`.docx` مع حالة كل صفحة | `python3 scripts/extract_source.py --check-capabilities` |
+| `scripts/extract_source.py` | استخراج `.md` و`.txt` و`.html` و`.pdf` و`.docx` و`.pptx` مع حالة كل صفحة | `python3 scripts/extract_source.py --check-capabilities` |
 | `scripts/export_document.py` | تصدير أدلة الدراسة إلى `.md` و`.html` (RTL/LTR) و`.pdf` و`.docx` | `python3 scripts/export_document.py --check-capabilities` |
 | `scripts/generate_anki.py` | تصدير البطاقات إلى `.tsv` و`.csv` و`.txt` و`.json` و`.apkg` | `python3 scripts/generate_anki.py --check-capabilities` |
 | `scripts/validate_svg.py` | فحص خرائط المفاهيم SVG من حيث سلامة XML والأبعاد | `python3 scripts/validate_svg.py diagram.svg` |
@@ -171,7 +170,7 @@ python3 -m unittest discover -s tests -v
 
 | القدرة | المدمج (Stdlib) | الحزم الاختيارية (تُكتشَف عند التشغيل) |
 |---|---|---|
-| استخراج المدخلات | `.md`، `.txt`، `.html` | `.pdf` (`pymupdf` / `pdfplumber` / `pypdf`)، `.docx` (`python-docx`)، التعرف الضوئي OCR (`tesseract`) |
+| استخراج المدخلات | `.md`، `.txt`، `.html` | `.pdf` (`pymupdf` / `pdfplumber` / `pypdf`)، `.docx` (`python-docx`)، `.pptx` (`python-pptx`) |
 | تصدير المستندات | `.md`، `.html` (RTL/LTR) | `.pdf` (`weasyprint`)، `.docx` (`python-docx`) |
 | تصدير البطاقات / Anki | `.tsv`، `.csv`، `.txt`، `.json` | `.apkg` (`genanki`) |
 | الرسوم والتحقق | فحص XML وأبعاد SVG | — |
@@ -195,21 +194,18 @@ python3 scripts/generate_anki.py --check-capabilities
 ```text
 lumi-skill/
 ├── SKILL.md                  # نقطة دخول Agent Skills وموجّه أوامر /lumi-*
-├── LUMI.md                   # وثيقة المتطلبات المرجعية والمواصفات التقنية
 ├── README.md                 # نظرة عامة ودليل البدء السريع والمرجع (بالإنجليزية)
 ├── README.fa.md              # ملف README بالفارسية (فارسی)
 ├── README.ar.md              # ملف README بالعربية (العربية)
 ├── CHANGELOG.md              # سجل الإصدارات (Keep a Changelog)
-├── CONTRIBUTING.md           # قواعد المساهمة ومسار Spec Kit وصيغة الالتزامات
+├── CONTRIBUTING.md           # قواعد المساهمة وصيغة الالتزامات
 ├── LICENSE                   # رخصة MIT
 ├── assets/                   # الأصول المرئية (banner.png)
 ├── commands/                 # أدلة الأوامر لجميع أوامر /lumi-* الـ 18
 ├── workflows/                # مسارات عمل معيارية (التعلّم، التحليل، التدقيق، التصدير...)
 ├── references/               # قواعد التوثيق وأساليب التعليم ومواصفات RTL وAnki وSVG
 ├── scripts/                  # أدوات سطر أوامر ومدقّقات بلغة بايثون (Stdlib-first)
-├── tests/                    # اختبارات آلية للوحدات والتكامل (v0.1.0–v0.6.0)
-├── specs/                    # مواصفات وخطط ومهام GitHub Spec Kit
-├── .specify/                 # مبادئ Spec Kit وقوالبه
+├── tests/                    # اختبارات آلية للوحدات والتكامل (v0.1.0–v1.1.0)
 ├── .github/workflows/        # أتمتة الإصدارات (تغليف حزمة lumi-skill.skill)
 └── .agents/skills/lumi       # رابط رمزي لجذر المستودع لاكتشافه في Antigravity
 ```
@@ -222,7 +218,6 @@ lumi-skill/
 نرحّب بمساهماتكم! يُرجى قراءة [CONTRIBUTING.md](./CONTRIBUTING.md) قبل فتح طلب سحب (Pull Request):
 
 - **قاعدة البنية**: أبقِ `SKILL.md` في جذر المستودع، ولا تنسخه داخل `.agents/skills/lumi/`.
-- **سير العمل الموجَّه بالمواصفات**: اتّبع دورة GitHub Spec Kit (`Constitution → Specify → Clarify → Plan → Checklist → Tasks → Analyze → Implement → Converge`) في معالم الإصدارات.
 - **التحقق قبل الدمج**:
   ```bash
   python3 scripts/validate_skill.py

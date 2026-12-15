@@ -1,6 +1,6 @@
 # `/lumi-create` — Generate Educational Materials
 
-Create structured study materials from sources or topics (`LUMI.md` §7).
+Create structured study materials from sources or topics.
 
 ## Supported Output Types
 

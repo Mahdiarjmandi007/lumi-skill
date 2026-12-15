@@ -1,7 +1,5 @@
 # Source Grounding & Hallucination Prevention
 
-Reference for `LUMI.md` §15.1 and §16.
-
 ## Information Classification
 
 Classify every significant claim as one of:

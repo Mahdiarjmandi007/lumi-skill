@@ -8,7 +8,7 @@
 
 <p><a href="README.md">English</a> · <strong>فارسی</strong> · <a href="README.ar.md">العربية</a></p>
 
-![Version](https://img.shields.io/badge/version-v1.0.0-00A8FF?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.1.0-00A8FF?style=for-the-badge)
 ![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-0EA5E9?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-00A8FF?style=for-the-badge&logo=python&logoColor=white)
 ![Commands](https://img.shields.io/badge/Commands-18_%2Flumi--*-0EA5E9?style=for-the-badge)
@@ -34,7 +34,7 @@
 
 بیشتر دستیارهای هوش مصنوعی عجله دارند سریع جواب نهایی را تحویلتان بدهند. **لومی ساخته شده تا واقعاً یاد بگیرید.**
 
-لومی که مشخصات کامل آن در [LUMI.md](./LUMI.md) تعریف شده و به‌صورت یک [Agent Skill](https://agentskills.io/) مستقل در [SKILL.md](./SKILL.md) بسته‌بندی شده است، بر سه اصل کلیدی تکیه دارد:
+لومی که به‌صورت یک [Agent Skill](https://agentskills.io/) مستقل در [SKILL.md](./SKILL.md) بسته‌بندی شده است، بر سه اصل کلیدی تکیه دارد:
 
 - **یادگیری به‌جای پاسخ آماده**: به‌جای لو دادن جواب، با پرسش‌های سقراطی، راهنمایی‌های مرحله‌به‌مرحله و مرور با فاصلهٔ زمانی (Spaced Repetition) همراهی‌تان می‌کند.
 - **استناد دقیق به منبع**: هر نکته به منابع مطالعاتی خودتان مستند می‌شود (`SOURCE_SUPPORTED`، `DERIVED`، `SUPPLEMENTARY`، `UNVERIFIED` یا `UNCERTAIN`)—هرگز ارجاع جعلی یا شماره صفحهٔ ساختگی تولید نمی‌کند.
@@ -69,7 +69,7 @@
 <a id="commands"></a>
 ## دستورها
 
-هر **۱۸ دستور** تعریف‌شده در [LUMI.md](./LUMI.md) §21.1 پیاده‌سازی شده و از طریق [SKILL.md](./SKILL.md) مسیریابی می‌شوند:
+هر **۱۸ دستور** لومی پیاده‌سازی شده و از طریق [SKILL.md](./SKILL.md) مسیریابی می‌شوند:
 
 ### آموزش و یادگیری
 
@@ -106,8 +106,7 @@
 
 ### ۱. پیش‌نیازها
 
-- **Python 3.10+** (تمامی اسکریپت‌های هسته با کتابخانهٔ استاندارد پایتون اجرا می‌شوند)
-- **PyYAML** (برای اعتبارسنجی فرادادهٔ مهارت در `scripts/validate_skill.py`)
+- **Python 3.10+** (تمامی اسکریپت‌های هسته و اعتبارسنجی تنها با کتابخانهٔ استاندارد پایتون اجرا می‌شوند)
 
 ### ۲. نصب به‌عنوان Agent Skill
 
@@ -156,7 +155,7 @@ python3 -m unittest discover -s tests -v
 | اسکریپت | کاربرد | نمونهٔ اجرا |
 |---|---|---|
 | `scripts/validate_skill.py` | اعتبارسنجی `SKILL.md` و ساختار ریشهٔ Agent Skills | `python3 scripts/validate_skill.py` |
-| `scripts/extract_source.py` | استخراج `.md`، `.txt`، `.html`، `.pdf` یا `.docx` با وضعیت صفحه‌به‌صفحه | `python3 scripts/extract_source.py --check-capabilities` |
+| `scripts/extract_source.py` | استخراج `.md`، `.txt`، `.html`، `.pdf`، `.docx` یا `.pptx` با وضعیت صفحه‌به‌صفحه | `python3 scripts/extract_source.py --check-capabilities` |
 | `scripts/export_document.py` | خروجی جزوه‌ها در قالب `.md`، HTML راست‌به‌چین/چپ‌به‌چین، `.pdf` یا `.docx` | `python3 scripts/export_document.py --check-capabilities` |
 | `scripts/generate_anki.py` | خروجی فلش‌کارت در قالب `.tsv`، `.csv`، `.txt`، `.json` یا `.apkg` | `python3 scripts/generate_anki.py --check-capabilities` |
 | `scripts/validate_svg.py` | بررسی صحت XML و ابعاد نمودارهای مفهومی SVG | `python3 scripts/validate_svg.py diagram.svg` |
@@ -171,7 +170,7 @@ python3 -m unittest discover -s tests -v
 
 | قابلیت | پیش‌فرض (Stdlib) | بسته‌های اختیاری (تشخیص خودکار در اجرا) |
 |---|---|---|
-| استخراج ورودی | `.md`، `.txt`، `.html` | `.pdf` (`pymupdf` / `pdfplumber` / `pypdf`)، `.docx` (`python-docx`)، OCR (`tesseract`) |
+| استخراج ورودی | `.md`، `.txt`، `.html` | `.pdf` (`pymupdf` / `pdfplumber` / `pypdf`)، `.docx` (`python-docx`)، `.pptx` (`python-pptx`) |
 | خروجی سند | `.md`، `.html` (RTL/LTR) | `.pdf` (`weasyprint`)، `.docx` (`python-docx`) |
 | خروجی فلش‌کارت / Anki | `.tsv`، `.csv`، `.txt`، `.json` | `.apkg` (`genanki`) |
 | نمودار و اعتبارسنجی | بررسی XML و ابعاد SVG | — |
@@ -195,21 +194,18 @@ python3 scripts/generate_anki.py --check-capabilities
 ```text
 lumi-skill/
 ├── SKILL.md                  # نقطهٔ ورود Agent Skills و مسیریاب دستورهای /lumi-*
-├── LUMI.md                   # سند مرجع نیازمندی‌ها و مشخصات فنی محصول
 ├── README.md                 # معرفی پروژه، راهنمای شروع سریع و مرجع (انگلیسی)
 ├── README.fa.md              # معرفی پروژه، راهنمای شروع سریع و مرجع (فارسی)
 ├── README.ar.md              # معرفی پروژه، راهنمای شروع سریع و مرجع (عربی)
 ├── CHANGELOG.md              # تاریخچهٔ نسخه‌ها (Keep a Changelog)
-├── CONTRIBUTING.md           # قوانین مشارکت، چرخهٔ Spec Kit و قالب کامیت‌ها
+├── CONTRIBUTING.md           # قوانین مشارکت و قالب کامیت‌ها
 ├── LICENSE                   # مجوز MIT
 ├── assets/                   # دارایی‌های بصری (banner.png)
 ├── commands/                 # راهنمای تمام ۱۸ دستور /lumi-*
 ├── workflows/                # گردش‌کارهای ماژولار (آموزش، تحلیل، ممیزی، خروجی و...)
 ├── references/               # قواعد استناد، روش‌های آموزشی، مشخصات RTL، Anki و SVG
 ├── scripts/                  # ابزارها و اعتبارسنج‌های پایتون (مبتنی بر stdlib)
-├── tests/                    # آزمون‌های خودکار واحد و سرتاسری (v0.1.0–v0.6.0)
-├── specs/                    # مشخصات، برنامه‌ها و وظایف GitHub Spec Kit
-├── .specify/                 # اصول و قالب‌های Spec Kit
+├── tests/                    # آزمون‌های خودکار واحد و سرتاسری (v0.1.0–v1.1.0)
 ├── .github/workflows/        # خودکارسازی انتشار (ساخت بستهٔ lumi-skill.skill)
 └── .agents/skills/lumi       # پیوند نمادین به ریشهٔ مخزن برای شناسایی در Antigravity
 ```
@@ -222,7 +218,6 @@ lumi-skill/
 از مشارکت شما استقبال می‌کنیم! پیش از ثبت Pull Request، حتماً [CONTRIBUTING.md](./CONTRIBUTING.md) را بخوانید:
 
 - **قانون معماری**: فایل `SKILL.md` را فقط در ریشهٔ مخزن نگه دارید—هرگز آن را داخل `.agents/skills/lumi/` تکرار نکنید.
-- **گردش‌کار مشخصات‌محور**: برای نسخه‌های جدید، چرخهٔ GitHub Spec Kit (`Constitution → Specify → Clarify → Plan → Checklist → Tasks → Analyze → Implement → Converge`) را دنبال کنید.
 - **اعتبارسنجی پیش از ادغام**:
   ```bash
   python3 scripts/validate_skill.py

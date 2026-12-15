@@ -14,8 +14,7 @@ compatibility: >-
   Optional PDF/DOCX libraries are probed at runtime.
 metadata:
   author: Lumi Skill Contributors
-  version: "1.0.0"
-  spec: LUMI.md
+  version: "1.1.0"
 ---
 
 # Lumi — Personal Learning & Study Agent

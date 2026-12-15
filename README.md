@@ -8,7 +8,7 @@
 
 <p><strong>English</strong> · <a href="README.fa.md">فارسی</a> · <a href="README.ar.md">العربية</a></p>
 
-![Version](https://img.shields.io/badge/version-v1.0.0-00A8FF?style=for-the-badge)
+![Version](https://img.shields.io/badge/version-v1.1.0-00A8FF?style=for-the-badge)
 ![Agent Skills](https://img.shields.io/badge/Agent_Skills-Compatible-0EA5E9?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-00A8FF?style=for-the-badge&logo=python&logoColor=white)
 ![Commands](https://img.shields.io/badge/Commands-18_%2Flumi--*-0EA5E9?style=for-the-badge)
@@ -33,7 +33,7 @@
 
 Most AI assistants rush to give you an answer. **Lumi is built to help you actually learn.**
 
-Defined in [LUMI.md](./LUMI.md) and packaged as a standalone [Agent Skill](https://agentskills.io/) at [SKILL.md](./SKILL.md), Lumi follows three core principles:
+Packaged as a standalone [Agent Skill](https://agentskills.io/) at [SKILL.md](./SKILL.md), Lumi follows three core principles:
 
 - **Learning over answering**: Guides you through Socratic questions, progressive hints, and spaced repetition instead of dumping spoilers.
 - **Source grounding**: Every claim is tied to your actual study materials (`SOURCE_SUPPORTED`, `DERIVED`, `SUPPLEMENTARY`, `UNVERIFIED`, or `UNCERTAIN`)—never fabricated citations or invented page numbers.
@@ -66,7 +66,7 @@ Defined in [LUMI.md](./LUMI.md) and packaged as a standalone [Agent Skill](https
 
 ## Commands
 
-All **18 commands** from [LUMI.md](./LUMI.md) §21.1 are implemented and routed from [SKILL.md](./SKILL.md):
+All **18 commands** are implemented and routed from [SKILL.md](./SKILL.md):
 
 ### Learning & Tutoring
 
@@ -102,8 +102,7 @@ All **18 commands** from [LUMI.md](./LUMI.md) §21.1 are implemented and routed 
 
 ### 1. Prerequisites
 
-- **Python 3.10+** (all core runtime scripts use the Python standard library)
-- **PyYAML** (used by `scripts/validate_skill.py` for skill frontmatter validation)
+- **Python 3.10+** (all core runtime and validation scripts use the Python standard library)
 
 ### 2. Install as an Agent Skill
 
@@ -151,7 +150,7 @@ Lumi includes deterministic Python utilities in `scripts/` so extraction, export
 | Script | Purpose | Example |
 |---|---|---|
 | `scripts/validate_skill.py` | Validate `SKILL.md` frontmatter and Agent Skills root structure | `python3 scripts/validate_skill.py` |
-| `scripts/extract_source.py` | Extract `.md`, `.txt`, `.html`, `.pdf`, or `.docx` with page-level status | `python3 scripts/extract_source.py --check-capabilities` |
+| `scripts/extract_source.py` | Extract `.md`, `.txt`, `.html`, `.pdf`, `.docx`, or `.pptx` with page-level status | `python3 scripts/extract_source.py --check-capabilities` |
 | `scripts/export_document.py` | Export study guides to `.md`, RTL/LTR `.html`, `.pdf`, or `.docx` | `python3 scripts/export_document.py --check-capabilities` |
 | `scripts/generate_anki.py` | Export flashcards to `.tsv`, `.csv`, `.txt`, `.json`, or `.apkg` | `python3 scripts/generate_anki.py --check-capabilities` |
 | `scripts/validate_svg.py` | Validate SVG concept maps for XML validity and dimensions | `python3 scripts/validate_svg.py diagram.svg` |
@@ -166,7 +165,7 @@ Lumi works out of the box with Python's standard library and automatically probe
 
 | Capability | Built-in (Stdlib) | Optional Enhancers (Probed at Runtime) |
 |---|---|---|
-| Input extraction | `.md`, `.txt`, `.html` | `.pdf` (`pymupdf` / `pdfplumber` / `pypdf`), `.docx` (`python-docx`), OCR (`tesseract`) |
+| Input extraction | `.md`, `.txt`, `.html` | `.pdf` (`pymupdf` / `pdfplumber` / `pypdf`), `.docx` (`python-docx`), `.pptx` (`python-pptx`) |
 | Document export | `.md`, RTL/LTR `.html` | `.pdf` (`weasyprint`), `.docx` (`python-docx`) |
 | Flashcard / Anki export | `.tsv`, `.csv`, `.txt`, `.json` | `.apkg` (`genanki`) |
 | Diagrams & validation | SVG XML & dimension validation | — |
@@ -189,21 +188,18 @@ python3 scripts/generate_anki.py --check-capabilities
 ```text
 lumi-skill/
 ├── SKILL.md                  # Agent Skills entrypoint and /lumi-* command router
-├── LUMI.md                   # Authoritative product requirements & technical spec
 ├── README.md                 # Project overview, quick start, and reference
 ├── README.fa.md              # Persian README (فارسی)
 ├── README.ar.md              # Arabic README (العربية)
 ├── CHANGELOG.md              # Release history (Keep a Changelog)
-├── CONTRIBUTING.md           # Contribution rules, Spec Kit workflow, and commit format
+├── CONTRIBUTING.md           # Contribution rules and commit format
 ├── LICENSE                   # MIT License
 ├── assets/                   # Visual assets (banner.png)
 ├── commands/                 # Command guides for all 18 /lumi-* commands
 ├── workflows/                # Modular workflows (learning, analysis, audit, export, etc.)
 ├── references/               # Grounding rules, educational methods, RTL, Anki & SVG specs
 ├── scripts/                  # Stdlib-first Python CLI utilities and validators
-├── tests/                    # Automated unit & end-to-end test suites (v0.1.0–v0.6.0)
-├── specs/                    # GitHub Spec Kit feature specs, plans, and tasks
-├── .specify/                 # Spec Kit constitution and templates
+├── tests/                    # Automated unit & end-to-end test suites (v0.1.0–v1.1.0)
 ├── .github/workflows/        # Release automation (lumi-skill.skill packaging)
 └── .agents/skills/lumi       # Symlink to repository root for Antigravity discovery
 ```
@@ -215,7 +211,6 @@ lumi-skill/
 Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) before opening a pull request:
 
 - **Architecture Rule**: Keep `SKILL.md` at the repository root—never duplicate it into `.agents/skills/lumi/`.
-- **Spec-Driven Workflow**: Follow the GitHub Spec Kit lifecycle (`Constitution → Specify → Clarify → Plan → Checklist → Tasks → Analyze → Implement → Converge`) for release milestones.
 - **Validation Before Merging**:
   ```bash
   python3 scripts/validate_skill.py

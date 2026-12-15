@@ -1,7 +1,7 @@
 # Workflow: Educational Translation
 
 1. **Analyze Source**: Extract segments via [source-analysis.md](./source-analysis.md) and preserve original headings, citations, tables, and math notation.
-2. **Select Translation Mode** (`LUMI.md` §8.1):
+2. **Select Translation Mode**:
    - `FAITHFUL`: Closest preservation of original meaning and structure.
    - `EDUCATIONAL`: Natural, clear academic prose.
    - `SIMPLIFIED`: Accessible wording without dropping essential qualifications.

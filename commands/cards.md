@@ -1,6 +1,6 @@
 # `/lumi-cards` — Flashcards & Anki Decks
 
-Generate active-recall flashcards and export Anki-compatible decks (`LUMI.md` §9).
+Generate active-recall flashcards and export Anki-compatible decks.
 
 ## Execution Steps
 

@@ -1,6 +1,6 @@
 # `/lumi-explain` — Explain Difficult Concepts
 
-Explain a concept at the learner's requested depth and style (`LUMI.md` §6, §21.1).
+Explain a concept at the learner's requested depth and style.
 
 ## Usage
 

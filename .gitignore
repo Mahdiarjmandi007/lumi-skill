@@ -15,7 +15,6 @@ generation-report.md
 .lumi-state.json
 .tmp/
 *.tmp
-LUMI.md
 
 # OS / Editor
 .DS_Store

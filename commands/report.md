@@ -1,6 +1,6 @@
 # `/lumi-report` — Generation Report
 
-Produce `generation-report.md` per `LUMI.md` §19.1.
+Produce a structured `generation-report.md` from source extraction and coverage audit data.
 
 ## Usage
 

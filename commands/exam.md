@@ -1,6 +1,6 @@
 # `/lumi-exam` — Exam Preparation & Readiness
 
-Prepare systematically for examinations (`LUMI.md` §13.2–13.3).
+Prepare systematically for examinations.
 
 ## Execution Steps
 

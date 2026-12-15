@@ -1,6 +1,6 @@
 # `/lumi-summary` — Generate Summaries
 
-Generate multi-depth summaries preserving central meaning, qualifications, and relationships (`LUMI.md` §7.3).
+Generate multi-depth summaries preserving central meaning, qualifications, and relationships.
 
 ## Supported Depths
 
