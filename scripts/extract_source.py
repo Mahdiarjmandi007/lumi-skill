@@ -88,7 +88,7 @@ def _extract_markdown(text: str, status: str) -> list[dict[str, Any]]:
                 fence_char, fence_len = None, 0
 
         match = HEADING_RE.match(line) if fence_char is None else None
-        if match and (cur_lines or idx > 1):
+        if match and any(line_text.strip() for line_text in cur_lines):
             segments.append({
                 "id": f"seg-{len(segments) + 1}",
                 "title": cur_title,
@@ -97,14 +97,11 @@ def _extract_markdown(text: str, status: str) -> list[dict[str, Any]]:
                 "status": status,
                 "text": "\n".join(cur_lines).strip(),
             })
+        if match:
             cur_title = match.group(2)
             cur_start = idx
-            cur_lines = [line]
-        else:
-            if match and not cur_lines:
-                cur_title = match.group(2)
-                cur_start = idx
-            cur_lines.append(line)
+            cur_lines = []
+        cur_lines.append(line)
 
     if cur_lines or not segments:
         segments.append({

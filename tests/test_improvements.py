@@ -30,6 +30,16 @@ class TestImprovements(unittest.TestCase):
         self.assertEqual(parsed["metadata"]["version"], "1.1.0")
         self.assertIn("/lumi-help", parsed["description"])
 
+    def test_markdown_skips_blank_intro_and_keeps_source_lines(self) -> None:
+        segments = extract_source._extract_markdown("\n  \t\n# Energy\nHeat transfer", "EXTRACTED")
+        self.assertEqual(len(segments), 1)
+        self.assertEqual(segments[0]["id"], "seg-1")
+        self.assertEqual(segments[0]["title"], "Energy")
+        self.assertEqual((segments[0]["line_start"], segments[0]["line_end"]), (3, 4))
+
+        with_intro = extract_source._extract_markdown("\nOverview\n# Energy", "EXTRACTED")
+        self.assertEqual([s["text"] for s in with_intro], ["Overview", "# Energy"])
+
     def test_markdown_extraction_ignores_hashes_inside_code_fences(self) -> None:
         md = "# Setup\n```bash\n# install dependency\npip install foo\n```\nDone.\n"
         with tempfile.TemporaryDirectory() as tmp:
