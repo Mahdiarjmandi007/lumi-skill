@@ -88,6 +88,17 @@ class TestImprovements(unittest.TestCase):
         self.assertEqual(rows[0][0], '<div dir="rtl" lang="ar">ما معنى <code dir="ltr">x &lt; y</code>؟</div>')
         self.assertEqual(rows[0][1], '<div dir="rtl" lang="ar">أصغر من &lt;tag&gt;</div>')
 
+    def test_partial_source_requires_review_even_with_full_overlap(self) -> None:
+        text = "Water freezes at unknown temperatures."
+        data = {"segments": [
+            {"id": "a", "status": "PARTIALLY_READABLE", "text": text},
+            {"id": "b", "status": "EXTRACTED", "text": text},
+        ]}
+        audit = audit_coverage.audit_coverage(data, text)
+        self.assertEqual(audit["segments"][0]["coverage"], "NEEDS_REVIEW")
+        self.assertEqual(audit["segments"][0]["measured_token_overlap"], 1.0)
+        self.assertEqual(audit["measured_counts"], {"NEEDS_REVIEW": 1, "FULLY_COVERED": 1})
+
     def test_audit_coverage_zwnj_and_cross_language_warning(self) -> None:
         self.assertIn("برنامه‌نویسی", audit_coverage._tokens("یادگیری برنامه‌نویسی مهم است"))
         extract_data = {

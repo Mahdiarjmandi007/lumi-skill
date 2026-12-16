@@ -59,7 +59,10 @@ def audit_coverage(extract_data: dict[str, Any], generated_text: str) -> dict[st
 
         overlap = len(seg_tokens & gen_tokens) / len(seg_tokens)
         title_hit = bool(title and title.lower() in gen_lower)
-        if overlap >= 0.5 or (title_hit and overlap >= 0.35):
+        # Overlap only measures recovered text, not the missing source content.
+        if status in {"PARTIALLY_READABLE", "NEEDS_REVIEW"}:
+            cov = "NEEDS_REVIEW"
+        elif overlap >= 0.5 or (title_hit and overlap >= 0.35):
             cov = "FULLY_COVERED"
         elif overlap >= 0.15 or title_hit:
             cov = "PARTIALLY_COVERED"
