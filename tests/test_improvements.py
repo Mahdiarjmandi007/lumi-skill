@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import subprocess
 import sys
 import tempfile
@@ -68,6 +69,21 @@ class TestImprovements(unittest.TestCase):
         self.assertIn('<code dir="ltr" class="bidi-ltr">x &lt; y</code>', body)
         self.assertIn("<blockquote>", body)
         self.assertIn("<table><thead><tr><th>Term</th><th>Meaning</th></tr></thead>", body)
+
+    def test_anki_json_round_trip_preserves_deck_language(self) -> None:
+        deck = {"lang": "ar", "cards": [
+            {"front": "سؤال", "back": "جواب", "rtl": True},
+            {"front": "پرسش", "back": "پاسخ", "rtl": True, "lang": "fa"},
+        ]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "deck.json"
+            generate_anki.export_cards(deck, path)
+            restored = json.loads(path.read_text(encoding="utf-8"))
+            out = path.with_suffix(".tsv")
+            generate_anki.export_cards(restored, out)
+            rows = list(csv.reader(out.read_text(encoding="utf-8").splitlines()[3:], delimiter="\t"))
+        self.assertIn('lang="ar"', rows[0][0])
+        self.assertIn('lang="fa"', rows[1][0])
 
     def test_generate_anki_escapes_html_supports_ar_and_isolates_code(self) -> None:
         deck = {

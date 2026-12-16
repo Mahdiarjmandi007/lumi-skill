@@ -77,6 +77,8 @@ def export_cards(
 
     if target_fmt == "json":
         payload = {"deck_name": deck_name, "cards": cards, "duplicates_removed": dup_count}
+        if "lang" in deck:
+            payload["lang"] = deck["lang"]
         output.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return output, dup_count
 
